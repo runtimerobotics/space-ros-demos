@@ -193,6 +193,25 @@ ros2 launch nav2_demo_rviz rviz_launch.py
 
 In rviz, set a **2D Pose Estimate** pointing up near the center, then send a **Nav2 Goal**.
 
+You can also skip rviz and do both steps from the command line inside the nav2 container:
+
+```bash
+# initial pose: the rover spawns at (0, 0) facing +x
+ros2 topic pub -t 3 -w 1 /initialpose geometry_msgs/msg/PoseWithCovarianceStamped "{header: {frame_id: map}, pose: {pose: {position: {x: 0.0, y: 0.0}, orientation: {w: 1.0}}, covariance: [0.25,0,0,0,0,0, 0,0.25,0,0,0,0, 0,0,0,0,0,0, 0,0,0,0,0,0, 0,0,0,0,0,0, 0,0,0,0,0,0.07]}}"
+# goal: about 6 m ahead and to the left
+ros2 action send_goal --feedback /navigate_to_pose nav2_msgs/action/NavigateToPose "{pose: {header: {frame_id: map}, pose: {position: {x: 5.0, y: 3.0}, orientation: {w: 1.0}}}}"
+```
+
+| Planned path vs. actual track | Rover at the goal in Gazebo |
+|---|---|
+| ![Nav2 global plan and rover track on the Mars map](docs/images/nav2_path.png) | ![Curiosity at the Nav2 goal in Gazebo](docs/images/nav2_gazebo.png) |
+
+Tested on 2026-12-01: the build took 4 minutes, and the goal (5, 3) `SUCCEEDED` in about 3 minutes with 0 recoveries. The run was repeated after a fresh restart with the same result. The plot is drawn from the recorded `/plan` topic (blue) and the rover's odometry (red). Nav2 plans a straight line, and the rover arcs onto it because it steers like a car. Things to know:
+
+- **Choose goals roughly ahead of the rover.** Curiosity can't turn on the spot. A goal behind it, such as (0, 5) after reaching (5, 3), needs a turn of about 150°: Nav2's spin recovery fails ("Collision Ahead - Exiting Spin") and the goal never finishes. The terrain ahead of (5, 3) is rocky, so restart Curiosity to go again.
+- The costmap warning "Sensor origin ... out of map bounds" repeats constantly and can be ignored.
+- In the nav2 container `RMW_IMPLEMENTATION` isn't set, so it uses FastDDS, while Curiosity uses CycloneDDS. They talk to each other fine.
+
 ### Space robots (Curiosity and Canadarm in one MoveIt image)
 
 ```bash
