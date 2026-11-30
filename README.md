@@ -88,6 +88,12 @@ The controller runs in Space ROS and Gazebo runs in Jazzy.
 cd demos/curiosity_rover && ./run.sh          # starts both containers in the background
 ```
 
+**Gazebo starts paused.** Click ▶ Play in the bottom-left corner, or run:
+
+```bash
+docker compose exec curiosity_gui gz service -s /world/default/control --reqtype gz.msgs.WorldControl --reptype gz.msgs.Boolean --timeout 5000 --req "pause: false"
+```
+
 Commands (from the host, or `docker exec -it curiosity_rover-curiosity_demo-1 bash`):
 
 ```bash
@@ -97,6 +103,16 @@ ros2 service call /mast_open    std_srvs/srv/Empty   # also: /mast_rotate /mast_
 ```
 
 Stop it with `docker compose down`.
+
+Tested on 2026-12-01: the build took 2 minutes once the layers were cached, and all nine services worked from the host. Two things to know:
+
+- The simulation runs at about 10–15% of real time, so the rover moves about 1.6 m in 20 s. That's physics cost from the terrain. Running on the GPU didn't change it.
+- If the arm and mast move but the wheels don't, `/clock` isn't reaching ROS. The wheel nodes use `use_sim_time`, so their timers never fire. This happened on one of two launches. Check it, and restart Gazebo if it's missing:
+
+  ```bash
+  ros2 topic hz /clock                          # should print about 100+ Hz
+  docker compose restart curiosity_gui          # then unpause again
+  ```
 
 ### Canadarm2 (ISS robot arm)
 
