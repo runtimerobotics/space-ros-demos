@@ -84,6 +84,12 @@ Run every command below from `demos/<demo>/`. "Host" means a normal terminal wit
 
 The controller runs in Space ROS and Gazebo runs in Jazzy.
 
+| After launch | `/mast_open` + `/mast_rotate` | After 40 s of `/move_forward` |
+|---|---|---|
+| ![Curiosity rover after launch in Gazebo](docs/images/curiosity_gazebo.png) | ![Curiosity mast raised and rotated](docs/images/curiosity_mast.png) | ![Curiosity after driving forward](docs/images/curiosity_driving.png) |
+
+The screenshots were taken on this machine, with the commands sent from host ROS 2 Jazzy. The arm is on the front of the rover, facing away from this camera view.
+
 ```bash
 cd demos/curiosity_rover && ./run.sh          # starts both containers in the background
 ```
