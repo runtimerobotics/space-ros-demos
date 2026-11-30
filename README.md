@@ -132,6 +132,12 @@ docker compose down
 
 Gazebo starts paused here too. Unpause it the same way as Curiosity, with `canadarm_gui` in place of `curiosity_gui`.
 
+| `/open_arm` | `/close_arm` | `/random_arm` |
+|---|---|---|
+| ![Canadarm2 stretched out](docs/images/canadarm_open.png) | ![Canadarm2 folded at zero joints](docs/images/canadarm_home.png) | ![Canadarm2 in the random_arm pose](docs/images/canadarm_random.png) |
+
+The screenshots were taken on this machine, with the commands sent from host ROS 2 Jazzy, after letting each pose settle for 60 s.
+
 | Service | Target pose (7 joints) | What it does |
 |---|---|---|
 | `/open_arm` | Elbow_Pitch = -3.14, all others 0 | Stretches the arm straight out |
