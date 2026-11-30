@@ -4,6 +4,93 @@ How to run [Space ROS](https://space.ros.org/) with Docker and how to build and 
 
 Tested on Ubuntu 24.04 with Docker 29, ROS 2 Jazzy on the host, and an NVIDIA RTX 4060 laptop GPU.
 
+## Quick demo (copy and paste)
+
+These three demos are tested end to end. `demo.sh` needs only Docker, not ROS on the host. It starts the demo, unpauses Gazebo, checks that the simulation clock is running (and restarts Gazebo if it isn't), and sends commands.
+
+**One-time setup:**
+
+```bash
+git clone --recursive https://github.com/runtimerobotics/space-ros-demos.git && cd space-ros-demos
+./build_all.sh curiosity_rover canadarm2 nav2_demo
+```
+
+The build takes about 20 minutes the first time.
+
+### 1. Curiosity Mars rover
+
+![Curiosity rover after launch in Gazebo](docs/images/curiosity_gazebo.png)
+
+```bash
+./demo.sh start curiosity
+```
+
+```bash
+./demo.sh call move_forward
+```
+
+```bash
+./demo.sh call turn_left
+```
+
+```bash
+./demo.sh call move_stop
+```
+
+```bash
+./demo.sh call mast_rotate
+```
+
+More commands: `turn_right`, `open_arm`, `close_arm`, `mast_open`, `mast_close`. The simulation runs at about 13% of real time, so give the rover 20–40 s to visibly move.
+
+### 2. Canadarm2 space station arm
+
+![Canadarm2 stretched out above Earth](docs/images/canadarm_open.png)
+
+```bash
+./demo.sh start canadarm
+```
+
+```bash
+./demo.sh call open_arm
+```
+
+```bash
+./demo.sh call random_arm
+```
+
+```bash
+./demo.sh call close_arm
+```
+
+Each pose takes 30–60 s to settle.
+
+### 3. Autonomous navigation on Mars (Nav2)
+
+![Nav2 global plan and rover track on the Mars map](docs/images/nav2_path.png)
+
+```bash
+./demo.sh start nav2
+```
+
+```bash
+./demo.sh goal 5 3
+```
+
+The rover plans a path and drives itself about 6 m. The command waits and prints `Goal finished with status: SUCCEEDED` after about 3 minutes. Choose goals roughly ahead of the rover: it steers like a car and can't turn on the spot.
+
+### Stop everything
+
+```bash
+./demo.sh stop
+```
+
+To show off the Space ROS ↔ ROS 2 link: while a demo is running, a normal ROS 2 Jazzy terminal on the host can see and call the Space ROS nodes directly:
+
+```bash
+source /opt/ros/jazzy/setup.bash && export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp && ros2 service list
+```
+
 ## What Space ROS is (vs. normal ROS 2)
 
 Space ROS is a version of ROS 2 meant for flight software. It is backed by Open Robotics, NASA and partners, and is built for missions that have to meet standards such as NASA NPR 7150.2 and DO-178C.
@@ -78,9 +165,13 @@ export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 
 ## 4. Run the demos
 
+For Curiosity, Canadarm2 and Nav2, the [Quick demo](#quick-demo-copy-and-paste) commands above do all of this for you. The manual steps below are what `demo.sh` runs, and they're the only route for the other demos.
+
 Run every command below from `demos/<demo>/`. "Host" means a normal terminal with `source /opt/ros/jazzy/setup.bash` and the CycloneDDS export above.
 
 ### Curiosity rover (Mars): start here
+
+Quick: `./demo.sh start curiosity`, then `./demo.sh call move_forward`.
 
 The controller runs in Space ROS and Gazebo runs in Jazzy.
 
@@ -121,6 +212,8 @@ Tested on 2026-12-01: the build took 2 minutes once the layers were cached, and 
   ```
 
 ### Canadarm2 (ISS robot arm)
+
+Quick: `./demo.sh start canadarm`, then `./demo.sh call open_arm`.
 
 ```bash
 cd demos/canadarm2 && ./run.sh
@@ -172,6 +265,8 @@ docker exec -it curiosity_rover-curiosity_demo-1 ros2 service call /move_forward
 ```
 
 ### Nav2 on Mars (autonomous navigation)
+
+Quick: `./demo.sh start nav2`, then `./demo.sh goal 5 3`. Doing it by hand takes four terminals:
 
 ```bash
 cd demos/curiosity_rover && ./run.sh        # terminal 1, then press Play in Gazebo
