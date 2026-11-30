@@ -130,6 +130,20 @@ ros2 service call /close_arm  std_srvs/srv/Empty
 docker compose down
 ```
 
+Gazebo starts paused here too. Unpause it the same way as Curiosity, with `canadarm_gui` in place of `curiosity_gui`.
+
+| Service | Target pose (7 joints) | What it does |
+|---|---|---|
+| `/open_arm` | Elbow_Pitch = -3.14, all others 0 | Stretches the arm straight out |
+| `/random_arm` | Base 1.0, Shoulder_Roll -1.5, Shoulder_Yaw 2.0, Elbow -3.2, Wrist_Pitch 0.8, Wrist_Yaw 0.5, Wrist_Roll -1.0 | A fixed pose, despite the name |
+| `/close_arm` | All joints 0 | Returns the arm to its stowed pose |
+
+Tested on 2026-12-01: the build took 14 minutes and the simulation ran at full speed (real-time factor 1.0). All three services worked from the host. Each move is set to take 4 s, but the arm takes about 30–60 s to settle in simulation. After `/random_arm`, six joints matched the target exactly and Shoulder_Yaw reached 1.92 of 2.0. To watch the joints:
+
+```bash
+ros2 topic echo /joint_states --field position
+```
+
 ### Curiosity + Ogma (NASA runtime verification)
 
 Ogma generates a monitor node from a written requirement: the rover must stay within 2.5 m of its start position.
